@@ -77,6 +77,10 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 #ans.in { opacity: 1; transform: none }
 #ans b { color: #22d9ff }
 
+#sound { padding: 8px 12px } #sound .mute, #sound[aria-pressed=false] .wave { display: none } #sound[aria-pressed=false] .mute { display: inline }
+#card { scrollbar-width: thin; scrollbar-color: #9aa3cf transparent } #maker { display: grid; gap: 10px } #chips[hidden], #sendit[hidden], #maker[hidden] { display: none } #maker label { font-weight: 700 }
+#idea { font: inherit; min-height: 48px; padding: 8px 16px; border-radius: 16px; border: 2px solid #182046; background: #fff; color: #182046; width: 100% } #idea::placeholder { color: #5d668f }
+#chips { gap: 6px } #chips .btn { min-height: 44px; padding: 6px 14px; font-size: 15px } #state:empty { display: none } #state { font-weight: 600 }
 #warp { position: fixed; inset: 0; display: grid; place-items: center; font-size: clamp(52px, 13vw, 190px); font-weight: 800; letter-spacing: -.04em; opacity: 0; pointer-events: none; text-align: center; text-shadow: 0 4px 40px rgba(10, 14, 50, .6) }
 #warp.go { animation: through 1.7s ease-in both }
 @keyframes through { 0% { opacity: 0; transform: scale(.2) } 30%, 62% { opacity: 1; transform: scale(1) } 100% { opacity: 0; transform: scale(3.4) } }
@@ -147,3 +151,9 @@ dialog .btn.main { background: var(--gold) }
 }
 @media (max-height: 520px) and (min-width: 600px) { #card { max-height: calc(100dvh - 90px); top: 45% } #title h1 { font-size: 64px } #title { gap: 10px } #stick, #pads, .reading #stick, .reading #pads { bottom: 78px; transform: scale(.8); transform-origin: bottom left } #pads, .reading #pads { transform-origin: bottom right } .reading #pads { right: 380px } #minimap { width: 84px; height: 84px; top: 70px } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important } }
+@media (max-width: 699px) {
+  nav .wide { display: none }
+  .making #stick, .making #pads { display: none }
+  #card.busy > :not(#maker), #card.busy #maker > :not(#state), #card.done #text, #card.done #when, #card.done #count, #card.done label, #card.done #chips { display: none }
+  #card.done #maker { grid-template-columns: 1fr auto } #card.done #state, #card.done #sendit { grid-column: 1 / -1 }
+}

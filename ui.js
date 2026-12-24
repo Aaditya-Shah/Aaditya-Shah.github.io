@@ -2,7 +2,7 @@
 import { ISLANDS, CONTACT, SECRET, EMAIL } from './data.js'
 const $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k.filter(x => x != null)); return e }
 const link = l => { const a = el('a', { className: 'btn' + (l.main ? ' main' : ''), href: l.href, textContent: l.label }); if (!l.href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener' } return a }
-let W, at = 0, toastT
+let W, at = 0, toastT, known = true
 const mini = $('#mini'), big = $('#bigmap'), mx = mini.getContext('2d')
 export const ui = {
   modal: () => !!document.querySelector('dialog[open]'),
@@ -12,20 +12,25 @@ export const ui = {
     const go = $('#go'); go.onclick = () => { document.body.classList.add('playing'); w.play(); $('#world').focus(); this.toast(matchMedia('(pointer: coarse)').matches ? 'Move with the stick. Tap anything to fly to it.' : 'Fly with W A S D or the arrow keys. Click anything to fly to it.', 7) }
     ISLANDS.forEach((d, i) => { const b = el('button', { type: 'button', title: d.title }, el('i'), el('span', { textContent: d.short })); b.setAttribute('aria-label', `Travel to ${d.years}: ${d.title}`); b.style.setProperty('--c', d.accent); b.onclick = () => w.travel(i); $('#years').append(b) })
     $('#next').onclick = () => w.travel(Math.min(at + 1, ISLANDS.length - 1)); $('#prev').onclick = () => w.travel(Math.max(at - 1, 0))
-    const s = $('#sound'), ss = () => { s.setAttribute('aria-pressed', w.sound.isOn()); s.textContent = w.sound.isOn() ? 'Sound on' : 'Sound off' }; ss(); s.onclick = () => { w.sound.toggle(); ss() }
+    const s = $('#sound'), ss = () => { s.setAttribute('aria-pressed', w.sound.isOn()) }; ss(); s.onclick = () => { w.sound.toggle(); ss() }
     document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { w.sound.sfx.click(); $('#' + b.dataset.open).showModal(); if (b.dataset.open === 'mapbox') drawBig() }))
     document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close() }))
     CONTACT.forEach(c => $('#ways').append(link(c)))
     $('#copy').onclick = async e => { try { await navigator.clipboard.writeText(EMAIL); e.target.textContent = 'Email copied' } catch { e.target.textContent = EMAIL } }
     $('#x').onclick = () => { this.close(); w.close() }
-    addEventListener('keydown', e => { if (!document.body.classList.contains('playing') || this.modal() || e.ctrlKey || e.metaKey) return; if (e.key === 'm' || e.key === 'M') $('[data-open=mapbox]').click(); if (e.key === 'Escape') { this.close(); w.close() } if (e.key === ']') $('#next').click(); if (e.key === '[') $('#prev').click() })
+    addEventListener('keydown', e => { if (e.target.matches?.('input') && e.key !== 'Escape') return; if (!document.body.classList.contains('playing') || this.modal() || e.ctrlKey || e.metaKey) return; if (e.key === 'm' || e.key === 'M') $('[data-open=mapbox]').click(); if (e.key === 'Escape') { this.close(); w.close() } if (e.key === ']') $('#next').click(); if (e.key === '[') $('#prev').click() })
+    $('#build').onclick = () => { w.sound.sfx.click(); w.workshop() }
+    const say = text => { text = text.trim().slice(0, 120); if (!text) { $('#idea').focus(); return } $('#idea').value = text; $('#sendit').hidden = true; $('#chips').hidden = true; $('#state').textContent = 'The crew is building.'; $('#card').classList.remove('done'); $('#card').classList.add('busy'); known = w.build(text); $('#mailit').href = `mailto:${EMAIL}?subject=${encodeURIComponent('An idea for you')}&body=${encodeURIComponent('Hi Aaditya, I used your idea machine. Could you build this for real?\n\n' + text)}` }
+    $('#maker').onsubmit = e => { e.preventDefault(); say($('#idea').value); $('#idea').blur() }
+    for (const t of ['A robot friend', 'A castle in the sky', 'A rocket to Mars', 'My own game']) { const b = el('button', { type: 'button', className: 'btn', textContent: t }); b.onclick = () => say(t); $('#chips').append(b) }
     list(w); $('#slots').append(...SECRET.split('').map((c, i) => el('b', { textContent: '?', className: i === 4 ? 'gap' : '' })))
   },
   letters(got) { [...$('#slots').children].forEach((b, i) => { const g = got.has(i); if (g && !b.classList.contains('on')) b.classList.add('on'); b.textContent = g ? SECRET[i] : '?' }); $('#slots').setAttribute('aria-label', `${got.size} of ${SECRET.length} letters found`) },
+  built() { $('#card').classList.remove('busy'); $('#card').classList.add('done'); $('#state').textContent = known ? 'Built! This one is a toy. Send me the idea and I will try the real thing.' : 'My toy crew did not know that one, so it built a rocket. Send me the idea and I will try the real thing.'; $('#sendit').hidden = false; $('#chips').hidden = false; $('#card').scrollTo({ top: 9999, behavior: 'smooth' }) },
   secret() { setTimeout(() => $('#dream').showModal(), 900) },
   place(i) { at = i; const d = ISLANDS[i]; document.documentElement.style.setProperty('--accent', d.accent); [...$('#years').children].forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) { b.setAttribute('aria-current', 'true'); b.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'smooth' }) } else b.removeAttribute('aria-current') }); $('#prev').disabled = !i; $('#next').disabled = i === ISLANDS.length - 1; const n = $('#where'); n.replaceChildren(el('strong', { textContent: d.title }), el('span', { textContent: d.line })); n.classList.remove('in'); void n.offsetWidth; n.classList.add('in') },
-  show(t, d, seen, all) { const c = $('#card'); $('#pic').hidden = !t.img; if (t.img) { $('#pic').src = `img/${t.img}.jpg`; $('#pic').alt = `${t.name} on screen` } $('#when').textContent = t.when; $('#name').textContent = t.name; $('#text').textContent = t.text; $('#links').replaceChildren(...(t.links || []).map(link)); $('#seen').textContent = `${seen} of ${all} found`; $('#search').hidden = !t.search; if (t.search) search(); c.classList.add('open'); c.inert = false; c.scrollTop = 0; document.body.classList.add('reading') },
-  close() { $('#card').classList.remove('open'); $('#card').inert = true; document.body.classList.remove('reading') },
+  show(t, d, seen, all) { const c = $('#card'); $('#pic').hidden = !t.img; if (t.img) { $('#pic').src = `img/${t.img}.jpg`; $('#pic').alt = `${t.name} on screen` } $('#when').textContent = t.when; $('#name').textContent = t.name; $('#text').textContent = t.text; $('#links').replaceChildren(...(t.links || []).map(link)); $('#seen').textContent = `${seen} of ${all} found`; $('#maker').hidden = !t.build; document.body.classList.toggle('making', !!t.build); c.classList.remove('busy', 'done'); $('#search').hidden = !t.search; if (t.search) search(); c.classList.add('open'); c.inert = false; c.scrollTop = 0; document.body.classList.add('reading') },
+  close() { $('#card').classList.remove('open'); $('#card').inert = true; document.body.classList.remove('reading', 'making') },
   warp(d) { const w = $('#warp'); w.textContent = d.years; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go') },
   toast(m, s = 4) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), s * 1000) },
   race(n, all, t) { const r = $('#race'); r.hidden = n == null; if (n != null) r.textContent = `Ring ${n} of ${all}   ${t.toFixed(1)} s` },
@@ -35,7 +40,7 @@ export const ui = {
 }
 function drawBig() {
   const I = W.islands, n = I.length, seen = new Set(JSON.parse(localStorage.getItem('seen') || '[]')); big.replaceChildren()
-  const tall = innerWidth < 700, spot = i => tall ? [50 + Math.sin(i * 1.25) * 24, 6 + i * 9.8] : [6 + i * 9.8, 50 + Math.sin(i * 1.05) * 24]
+  const tall = innerWidth < 700, spot = i => tall ? [50 + Math.sin(i * 1.25) * 24, 5 + i * 89 / (n - 1)] : [6 + i * 88 / (n - 1), 50 + (i % 2 ? 17 : -17) + Math.sin(i * .9) * 8]
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true'); let d = ''; for (let i = 0; i < n; i++) { const [x, y] = spot(i); if (!i) d = `M${x} ${y}`; else { const [a, b] = spot(i - 1); d += tall ? `C${a} ${(b + y) / 2} ${x} ${(b + y) / 2} ${x} ${y}` : `C${(a + x) / 2} ${b} ${(a + x) / 2} ${y} ${x} ${y}` } } const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); s.append(p); big.append(s)
   ISLANDS.forEach((o, i) => { const [x, y] = spot(i), f = o.things.filter((_, k) => seen.has(i + '-' + k)).length, b = el('button', { type: 'button', className: i === at ? 'here' : '' }, el('i'), el('strong', { textContent: o.years }), el('span', { textContent: `${f} of ${o.things.length} found` })); b.style.cssText = `left:${x}%;top:${y}%;--g:${o.ground[0]};--h:${o.ground[2]};--c:${o.accent}`; b.onclick = () => { $('#mapbox').close(); if (i !== at) W.travel(i) }; big.append(b) })
 }

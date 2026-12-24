@@ -1,6 +1,6 @@
 import * as T from './lib/three.js'
 import { ISLANDS, SECRET, CONTACT } from './data.js'
-import { MODELS, airship, mat, glow, put, box, ball, cyl, tor, face } from './models.js'
+import { MODELS, airship, drone, mat, glow, put, box, ball, cyl, tor, face } from './models.js'
 import * as S from './sound.js'
 import { ui } from './ui.js'
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), $ = s => document.querySelector(s)
@@ -56,14 +56,15 @@ ISLANDS.forEach((d, i) => {
   const n = d.things.length, spots = []
   d.things.forEach((t, k) => {
     const two = n > 6, outer = !two || k < 6, m = outer ? (two ? 6 : n) : n - 6
-    const a = (outer ? k : k - 6) / m * Math.PI * 2 + (outer ? .9 : .45) + (n === 1 ? .7 : 0), r = n === 1 ? 5 : outer ? d.r * .62 : d.r * .27
+    const a = (outer ? k : k - 6) / m * Math.PI * 2 + (outer ? .9 : .45) + (n === 1 ? .7 : 0), r = t.center ? 0 : n === 1 ? 5 : outer ? d.r * .62 : d.r * .27
     const x = Math.cos(a) * r, z = Math.sin(a) * r, y = height(x, z), h = new T.Group(); h.position.set(x, y, z)
+    if (t.center) spots.push([5, 4], [-5, 4], [5, -5], [-5, -5])
     const base = put(h, cyl(3.5, 4, .7, 24), '#fff6e6', 0, .1, 0); put(h, tor(3.55, .13, 40), glow(d.accent, .9), 0, .45, 0, Math.PI / 2)
     const mod = new T.Group(); mod.position.y = .5; const tick = MODELS[t.model](mod); h.add(mod); h.rotation.y = Math.atan2(-1, .3)
     const arrow = put(h, new T.ConeGeometry(.8, 1.7, 4), ARROW, 0, 10, 0, Math.PI); arrow.castShadow = false
     g.add(h); base.castShadow = false
     const hit = new T.Mesh(new T.CylinderGeometry(4, 4, 10, 8), new T.MeshBasicMaterial({ visible: false })); hit.position.y = 5; h.add(hit)
-    const o = { t, isl, h, arrow, tall: { lighthouse: 11, arm: 9.6, helix: 8, shield: 7.8 }[t.model] || 7.2, pos: V(x, y, z).add(g.position), id: i + '-' + k }; hit.userData.thing = o; hits.push(hit); THINGS.push(o); isl.things.push(o); if (tick) isl.ticks.push(tick); spots.push([x, z], [x - 7, z + 2], [x - 13, z + 4])
+    const o = { t, isl, h, arrow, tall: { machine: 9, brain: 6.4, rocket: 8, coil: 6.4, lighthouse: 11, arm: 9.6, helix: 8, shield: 7.8 }[t.model] || 7.2, pos: V(x, y, z).add(g.position), id: i + '-' + k }; hit.userData.thing = o; hits.push(hit); THINGS.push(o); isl.things.push(o); if (tick) isl.ticks.push(tick); spots.push([x, z], [x - 7, z + 2], [x - 13, z + 4])
   })
   // trees, rocks and flowers fill the space between
   const free = (min, k = .9) => { for (let q = 0; q < 40; q++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * d.r * k, x = Math.cos(a) * r, z = Math.sin(a) * r; if (spots.every(([u, v]) => Math.hypot(u - x, v - z) > min) && Math.hypot(x - d.r * .78, z) > 9) return [x, z] } return null }
@@ -92,6 +93,24 @@ ISLANDS.forEach((d, i) => {
   }
   if (d.lab) labScreen(isl)
 })
+// ---------- the idea machine: small drones put a toy together, piece by piece
+const KNOW = [['robot', /robot|\bai\b|bot|android|helper|assistant/], ['rocket', /rocket|space|mars|moon|time|fly to|star/], ['castle', /castle|kingdom|city|tower|palace|temple/], ['car', /car|drive|race|truck|traffic|bike/], ['gamepad', /game|play|roblox|minecraft|arcade/], ['airship', /ship|plane|balloon|airship|drone|boat/], ['home', /home|house|room|smart|shop|school/], ['phone', /phone|app\b|apps|mobile|social|chat/], ['browser', /web|browser|site|internet|page|store/], ['camera', /film|movie|video|camera|animation|cartoon/], ['globe', /world|earth|globe|map|climate|travel/], ['satellite', /satellite|farm|plant|weather|crop/], ['shield', /secur|hack|safe|protect|password/], ['book', /book|learn|teach|study|exam/], ['coin', /money|coin|bitcoin|bank|pay|trade/], ['laptop', /computer|laptop|software|program|tool/], ['board', /circuit|hardware|arduino|chip|sensor|electr/], ['arm', /hand|arm|bionic|body|medical|health|doctor/], ['radio', /music|radio|song|news|podcast|sound/], ['coil', /lightning|energy|power|tesla/], ['brain', /brain|mind|think|idea/]]
+const shop = { crew: [], parts: [], g: null, t: -1, tick: null }
+function build(text) {
+  const M = THINGS.find(o => o.t.build), low = ' ' + text.toLowerCase() + ' ', k = KNOW.find(([, r]) => r.test(low)), name = k ? k[0] : 'rocket'
+  if (!shop.crew.length) for (const c of ['#4fdcc6', '#ffc857', '#ff7a66', '#a593ff', '#62a8ff', '#ff9ec4']) { const d = drone(c); M.h.add(d); d.position.set(0, 9, 0); shop.crew.push(d) }
+  if (shop.g) { M.h.remove(shop.g); shop.g.traverse(o => o.geometry?.dispose()) }
+  const g = name === 'airship' ? airship() : new T.Group(); shop.tick = name === 'airship' ? null : MODELS[name](g); g.position.y = name === 'airship' ? 1.6 : .5; g.scale.setScalar(name === 'airship' ? .85 : 1.12); shop.tick?.(.5); M.h.add(g)
+  const list = []; g.traverse(o => { if (o.isMesh || o.isLine) list.push(o) }); const tmp = V(); list.forEach(o => o.userData.y = o.getWorldPosition(tmp).y); list.sort((a, b) => a.userData.y - b.userData.y)
+  const span = calm ? .1 : Math.min(5.5, 1.6 + list.length * .16); shop.parts = list.map((o, i) => { const a = i * 2.4, r = 5 + i % 3; return { o, p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone(), f: V(Math.cos(a) * r, 5 + i % 4, Math.sin(a) * r), d: i / list.length * span, on: false } }); for (const p of shop.parts) p.o.scale.setScalar(.0001)
+  shop.g = g; shop.t = 0; shop.end = span + 1.1; shop.done = false; S.sfx.warp(); return !!k
+}
+function work(dt, t) {
+  if (shop.t < 0) return; shop.t += dt; const busy = shop.t < shop.end, act = []
+  if (busy) for (const p of shop.parts) { const u = clamp((shop.t - p.d) / 1, 0, 1); if (u <= 0) continue; if (!p.on) { p.on = true; if (Math.random() < .5) S.sfx.ring(Math.random() * 9 | 0) } const e = 1 - (1 - u) ** 3; p.o.position.lerpVectors(p.f, p.p, e); p.o.quaternion.copy(p.q); if (u < 1) { p.o.rotateY((1 - e) * 5); p.o.rotateX((1 - e) * 3); act.push(p) } p.o.scale.copy(p.s).multiplyScalar(Math.max(.0001, Math.min(1, e * 1.15))) }
+  else { if (!shop.done) { shop.done = true; for (const p of shop.parts) { p.o.position.copy(p.p); p.o.quaternion.copy(p.q); p.o.scale.copy(p.s) } S.sfx.win(); ui.built() } shop.tick?.(calm ? 2 : t) }
+  shop.crew.forEach((d, i) => { const p = busy && act[i % (act.length || 1)]; if (p) { p.o.getWorldPosition(tv); d.parent.worldToLocal(tv); tv.y += .8 } else { const a = t * .8 + i * 1.047; tv.set(Math.cos(a) * 5.4, 8 + Math.sin(t * 2 + i) * .5, Math.sin(a) * 5.4) } d.position.lerp(tv, 1 - Math.exp(-dt * 6)); d.rotation.y = -t * .8 - i; d.userData.r.forEach(r => r.rotation.y = t * 40) })
+}
 const X0 = WORLD[0].at.x, X1 = WORLD.at(-1).at.x
 
 // ---------- BionicLab: someone searches, and the answer appears
@@ -146,7 +165,7 @@ const tunnel = new T.Mesh(new T.CylinderGeometry(9, 2.4, 90, 40, 1, true), new T
 // ---------- hands on the wheel
 const keys = {}, stick = { x: 0, y: 0 }, hold = {}
 const MAP = { arrowup: 'f', w: 'f', arrowdown: 'b', s: 'b', arrowleft: 'l', a: 'l', arrowright: 'r', d: 'r', ' ': 'u', e: 'u', q: 'n', c: 'n', shift: 'x' }
-addEventListener('keydown', e => { if (!playing || e.metaKey || e.ctrlKey || e.altKey || ui.modal()) return; const k = MAP[e.key.toLowerCase()]; if (k && !(e.key === ' ' && e.target.closest?.('button,a'))) { keys[k] = 1; auto = null; e.preventDefault() } })
+addEventListener('keydown', e => { if (!playing || e.metaKey || e.ctrlKey || e.altKey || ui.modal() || e.target.matches?.('input')) return; const k = MAP[e.key.toLowerCase()]; if (k && !(e.key === ' ' && e.target.closest?.('button,a'))) { keys[k] = 1; auto = null; e.preventDefault() } })
 addEventListener('keyup', e => { const k = MAP[e.key.toLowerCase()]; if (k) keys[k] = 0 }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; for (const k in hold) hold[k] = 0 })
 let drag = null; canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, m: 0 }; canvas.setPointerCapture(e.pointerId) })
 canvas.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; view.x -= dx * .006; view.y = clamp(view.y + dy * .004, -.35, .9); view.hold = 1.2 })
@@ -243,9 +262,10 @@ function tick(dt, draw = true) {
   if (warp) { warp.t += dt; const L = calm ? .5 : 1.5, k = warp.t / L; tunnel.visible = true; tunnel.material.uniforms.t.value = T0; tunnel.material.uniforms.o.value = T.MathUtils.smoothstep(k, 0, .3) * (1 - T.MathUtils.smoothstep(k, .7, 1)); if (!warp.done && k > .5) { warp.done = true; start(warp.i); snap = true; view.x = view.y = 0; cool = 2; arrive(warp.i) } if (k >= 1) { const th = warp.then; warp = null; tunnel.visible = false; if (th) goTo(th) } }
   step(dt, T0); paint(dt, T0); lens(dt)
   for (const w of WORLD) { const d = Math.abs(w.at.x - pos.x); w.g.visible = d < 430; w.near = d < 80; if (d < 230) { w.ticks.forEach(f => f(calm ? 2 : T0)); w.things.forEach((o, k) => { o.arrow.position.y = o.tall + 2.6 + Math.abs(Math.sin(T0 * 2.6 + k)) * 1.1; o.arrow.rotation.y = T0 * 2; o.arrow.scale.setScalar(o.seen ? .55 : 1) }) } w.sign.rotation.y = Math.atan2(cam.position.x - w.at.x, cam.position.z - w.at.z) }
+  if (WORLD[here].d.things.some(x => x.build)) work(dt, T0)
   for (const l of LETTERS) if (l.g.visible) l.g.rotation.y = T0 * 1.6 + l.k
   sun.target.position.copy(pos); sun.position.set(pos.x + 55, pos.y + 88, pos.z - 70); sky.position.copy(cam.position); if (draw) { ui.map(pos, yaw); R.render(scene, cam) }
 }
 document.fonts.load('800 40px Bricolage').catch(() => { }).finally(() => { R.setAnimationLoop(frame); ui.ready() })
-ui.wire({ play() { if (playing) return; S.start(); playing = true; start(0); snap = true; ui.place(0); ui.letters(got); S.setRoot(ISLANDS[0].root) }, travel, open: k => goTo(THINGS.find(o => o.id === k)), islands: WORLD.map(w => ({ x: w.at.x, z: w.at.z, r: w.d.r, things: w.things.map(o => ({ x: o.pos.x, z: o.pos.z, id: o.id, name: o.t.name, o })) })), sound: S, close() { near && (near.seen = true) } })
+ui.wire({ play() { if (playing) return; S.start(); playing = true; start(0); snap = true; ui.place(0); ui.letters(got); S.setRoot(ISLANDS[0].root) }, travel, build, workshop() { goTo(THINGS.find(o => o.t.build)) }, open: k => goTo(THINGS.find(o => o.id === k)), islands: WORLD.map(w => ({ x: w.at.x, z: w.at.z, r: w.d.r, things: w.things.map(o => ({ x: o.pos.x, z: o.pos.z, id: o.id, name: o.t.name, o })) })), sound: S, close() { near && (near.seen = true) } })
 window.world = { keys, run(s, d = 1 / 60) { for (let i = 0, n = Math.round(s / d); i < n; i++) tick(d, i === n - 1) }, travel, goTo: k => goTo(THINGS.find(o => o.id === k)), put(x, y, z, a) { pos.set(x, y, z); if (a != null) yaw = a }, info: () => ({ here, pos: pos.toArray().map(Math.round), playing, warp: !!warp, near: near?.t.name, got: got.size, calls: R.info.render.calls, tris: R.info.render.triangles, ratio, slow }), PORTALS, LETTERS, RACE, THINGS }

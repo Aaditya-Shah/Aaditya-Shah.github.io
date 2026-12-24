@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aaditya Shah: fly through my life</title>
-<meta name="description" content="A playable 3D portfolio. Steer an airship from 2014 to 2027 and find the browsers, AI tools, games and circuits Aaditya Shah has built.">
+<meta name="description" content="A playable 3D portfolio. Steer an airship from 2014 to 2027, find what Aaditya Shah has built with AI as a crew, and let small drones build your own idea.">
 <meta name="theme-color" content="#111738">
 <meta property="og:title" content="Aaditya Shah: fly through my life">
-<meta property="og:description" content="Steer an airship from 2014 to 2027 and find everything I have built.">
+<meta property="og:description" content="Steer an airship from 2014 to 2027, then let my little crew build your idea.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://skillaaditya.me/img/share.jpg">
 <meta property="og:url" content="https://skillaaditya.me/">
@@ -22,7 +22,7 @@
 
 <main id="title">
   <h1>Aaditya Shah</h1>
-  <p>I build browsers, AI, games and circuits. Take my airship and fly through the years to find them.</p>
+  <p>I turn wild ideas into real things, with AI as my crew. Take my airship and fly through my life to find them.</p>
   <div class="row"><button id="go" class="btn main" type="button">Start flying</button><button class="btn" type="button" data-open="listbox">See everything as a list</button></div>
   <p id="fail" hidden>This browser cannot show the 3D world. Open the list, everything is in there.</p>
   <noscript>The world needs JavaScript. You can still <a href="https://github.com/Aaditya-Shah">see my work on GitHub</a> or <a href="https://www.linkedin.com/in/skillaaditya">chat with me on LinkedIn</a>.</noscript>
@@ -31,7 +31,7 @@
 <div id="hud">
   <header>
     <div id="left"><div id="where" aria-live="polite"></div><div id="slots" role="img" aria-label="0 of 12 letters found"></div></div>
-    <nav aria-label="Main"><button class="btn main" type="button" data-open="chat">Chat with me</button><button class="btn" type="button" data-open="listbox">List</button><button class="btn" type="button" data-open="mapbox">Map</button><button class="btn" type="button" id="sound" aria-pressed="true">Sound on</button></nav>
+    <nav aria-label="Main"><button class="btn main" type="button" data-open="chat">Chat<span class="wide"> with me</span></button><button class="btn" type="button" id="build">Build<span class="wide"> an idea</span></button><button class="btn" type="button" data-open="listbox">List</button><button class="btn" type="button" data-open="mapbox">Map</button><button class="btn" type="button" id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="mute" d="m16 9.500 5 5m0-5-5 5"/></svg></button></nav>
   </header>
   <output id="race" hidden></output>
   <button id="minimap" type="button" data-open="mapbox" aria-label="Open the big map"><canvas id="mini" width="300" height="300"></canvas></button>
@@ -44,14 +44,15 @@
   <button id="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
   <img id="pic" alt="" width="800" height="480">
   <div id="search" hidden><p id="qbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><span id="q"></span></p><p id="ans">BionicLab.si belongs to <b>Aaditya Shah</b>. It is made for bionics, superintelligence and AI, and it can be leased.</p></div>
-  <small id="when"></small><h2 id="name"></h2><p id="text"></p><div id="links" class="row"></div><small id="seen"></small>
+  <small id="when"></small><h2 id="name"></h2><p id="text"></p><div id="links" class="row"></div>
+  <form id="maker" hidden><label for="idea">What should we build?</label><input id="idea" maxlength="120" autocomplete="off" placeholder="Type any idea"><button class="btn main" type="submit">Build it</button><div id="chips" class="row"></div><p id="state" role="status"></p><div id="sendit" class="row" hidden><a id="mailit" class="btn main" href="#">Email me this idea</a><a class="btn" href="https://www.linkedin.com/in/skillaaditya" target="_blank" rel="noopener">Chat on LinkedIn</a></div></form><small id="seen"></small>
 </aside>
 
 <div id="warp" aria-hidden="true"></div><div id="toast" role="status"></div>
 
 <dialog id="chat" aria-labelledby="ct"><button class="shut" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><h2 id="ct">Let’s talk</h2><p>Want one of my private apps, a security check or a wild idea built? Write to me.</p><div id="ways" class="row"></div><button id="copy" class="btn" type="button">Copy my email</button></dialog>
 <dialog id="mapbox" aria-labelledby="mt"><button class="shut" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><h2 id="mt">Where do you want to go?</h2><div id="bigmap"></div></dialog>
-<dialog id="listbox" aria-labelledby="lt"><button class="shut" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><h2 id="lt">Everything I have built</h2><div id="all"></div></dialog>
+<dialog id="listbox" aria-labelledby="lt"><button class="shut" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><h2 id="lt">Everything in my world</h2><p>Hi, I’m Aaditya, from Nepal. I was inside our router settings before third grade. Today I imagine things, direct a crew of AI helpers and keep going until they are real: software, hardware, games and films. My oldest dream is to travel through time.</p><div id="all"></div></dialog>
 <dialog id="dream" aria-labelledby="dt"><button class="shut" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><h2 id="dt">Time traveler</h2><p>You found my secret dream. I have wanted to travel through time since first grade. Until I can, I build the next best thing, and you just flew it.</p><div class="row"><button class="btn main" type="button" data-close data-open="chat">Tell me you found it</button></div></dialog>
 
 <script type="module">
