@@ -1,5 +1,5 @@
 import * as T from './lib/three.js'
-import { ISLANDS, SECRET, CONTACT } from './data.js'
+import { ISLANDS, SECRET, CONTACT, FILM } from './data.js'
 import { MODELS, airship, drone, mat, glow, put, box, ball, cyl, tor, face } from './models.js'
 import * as S from './sound.js'
 import { ui } from './ui.js'
@@ -182,6 +182,17 @@ canvas.addEventListener('pointerup', e => { if (drag && drag.m < 8 && playing) {
 function goTo(o) { if (o.isl.i !== here) { travel(o.isl.i, o); return } auto = { o, t: 0 }; S.sfx.click() }
 function travel(i, then) { if (warp || i < 0 || i >= WORLD.length) return; race = null; warp = { t: 0, i, then, from: here, done: false }; auto = null; near = null; ui.close(); S.sfx.warp(); tunnel.material.uniforms.a.value.set(ISLANDS[i].accent); tunnel.material.uniforms.b.value.set(ISLANDS[i].sky[0]); ui.warp(ISLANDS[i]) }
 function arrive(i) { here = i; S.setRoot(ISLANDS[i].root); ui.place(i); S.sfx.land() }
+// ---------- the film: the airship flies the story by itself, nobody has to steer
+const film = { on: false, list: FILM.map(n => THINGS.find(o => o.t.name === n)).filter(Boolean), i: 0, t: 0, at: -1, hold: 0 }
+function scene_(i) { film.i = i; film.t = 0; film.at = -1; film.built = false; near = null; ui.caption(); const o = film.list[i]; if (!o) { stop(true); return } goTo(o) }
+function watch() { race = null; ui.race(); for (const k in keys) keys[k] = 0; film.on = true; film.i = -1; if (warp) warp.then = null }
+function stop(end) { if (!film.on) return; film.on = false; auto = null; if (warp) warp.then = null; near = null; view.x = view.y = 0; ui.filmed(end) }
+function direct(dt) {
+  if (!film.on || warp) return; if (film.i < 0) { if (here === film.list[0].isl.i) ui.warp(ISLANDS[here]); scene_(0); return } film.t += dt; const o = film.list[film.i]
+  if (film.at < 0) { if (o.isl.i === here && Math.hypot(o.pos.x - pos.x, o.pos.z - pos.z) < 13 || film.t > 22) { film.at = 0; auto = null; near = o; film.hold = o.t.build ? 11 : Math.max(4.5, o.t.text.length / 18 + 2); ui.caption(o.t); S.sfx.open() } return }
+  film.at += dt; if (o.t.build && !film.built && film.at > 1.2) { film.built = true; build('a castle in the sky') }
+  if (film.at > film.hold) scene_(film.i + 1)
+}
 function visit(o) { near = o; const v = new Set(JSON.parse(localStorage.getItem('found') || '[]')); v.add(o.id); localStorage.setItem('found', JSON.stringify([...v])); o.seen = true; ui.show(o.t, o.isl.d, v.size, THINGS.length); S.sfx.open() }
 { const v = new Set(JSON.parse(localStorage.getItem('found') || '[]')); THINGS.forEach(o => o.seen = v.has(o.id)) }
 
@@ -218,7 +229,8 @@ function step(dt, t) {
   if (pos.x < X0 - 110) pos.x += (X0 - 110 - pos.x) * dt * 2; if (pos.x > X1 + 110) pos.x += (X1 + 110 - pos.x) * dt * 2; const lim = WORLD[here].at.z; if (Math.abs(pos.z - lim) > 190) pos.z += (lim + Math.sign(pos.z - lim) * 190 - pos.z) * dt * 2
   // portals, letters, rings
   cool -= dt
-  if (playing && !warp) {
+  if (film.on && !warp) { let c = 0; for (const w of WORLD) if (Math.abs(w.at.x - pos.x) < Math.abs(WORLD[c].at.x - pos.x)) c = w.i; if (c !== here) arrive(c) }
+  if (playing && !warp && !film.on) {
     for (const p of PORTALS) if (cool < 0 && Math.abs(pos.x - p.pos.x) < 1.6 && Math.hypot(pos.y + 1 - p.pos.y, pos.z - p.pos.z) < 8) { travel(vel.x >= 0 ? p.i + 1 : p.i); break }
     for (const l of LETTERS) if (l.g.visible && l.g.position.distanceToSquared(tv.copy(pos).setY(pos.y + 1.5)) < 24) { l.g.visible = false; got.add(l.k); localStorage.setItem('letters', JSON.stringify([...got])); S.sfx.letter(); ui.letters(got); ui.toast(got.size < SECRET.length ? `Letter found. ${SECRET.length - got.size} more and you know my secret dream.` : 'You found them all!', 4); if (got.size === SECRET.length) { S.sfx.win(); ui.secret() } }
     const nx = race ? race.n : 0, r = RACE[nx]; if (WORLD[here].d.race && r.position.distanceTo(tv.copy(pos).setY(pos.y + 1.2)) < 5.6) { if (!race) race = { n: 0, t }; race.n++; S.sfx.ring(race.n); if (race.n === RACE.length) { const s = t - race.t, b = +localStorage.getItem('race') || 1e9; if (s < b) localStorage.setItem('race', s); ui.toast(`Race done in ${s.toFixed(1)} seconds. ${s < b ? 'New best!' : 'Your best: ' + b.toFixed(1)}`, 6); S.sfx.win(); race = null; ui.race() } }
@@ -226,26 +238,26 @@ function step(dt, t) {
     let c = 0; for (const w of WORLD) if (Math.abs(w.at.x - pos.x) < Math.abs(WORLD[c].at.x - pos.x)) c = w.i; if (c !== here) arrive(c)
     let n = null, nd = 1e9; for (const o of WORLD[here].things) { const d = Math.hypot(o.pos.x - pos.x, o.pos.z - pos.z); if (d < nd) { nd = d; n = o } } if (n && nd < 13 && pos.y - n.pos.y < 26) { if (n !== near && (!auto || auto.o === n)) visit(n) } else if (near && nd > 20) { near = null; ui.close() }
   }
-  RACE.forEach((o, k) => { const on = k === (race ? race.n : 0); o.material.emissiveIntensity = on ? 1.4 + Math.sin(t * 6) * .5 : .2; o.visible = here === 1 && (!race || k >= race.n) })
+  RACE.forEach((o, k) => { const on = k === (race ? race.n : 0); o.material.emissiveIntensity = on ? 1.4 + Math.sin(t * 6) * .5 : .2; o.visible = !!WORLD[here].d.race && !film.on && (!race || k >= race.n) })
   // ship body
   ship.position.set(pos.x, pos.y + (calm ? 0 : Math.sin(t * 1.4) * .22), pos.z); ship.rotation.set(-lift * .22 + power * .05, yaw, turn * .28, 'YXZ'); ship.userData.props.forEach(p => p.rotation.z += dt * (6 + Math.abs(power) * 34))
   const yr = clamp((pos.x - X0) / (X1 - X0), 0, 1); ship.userData.hands.forEach(h => { h[0].rotation.z = -yr * 40 - t * .1; h[1].rotation.z = -yr * 6.28 })
   if ((puff -= dt * (1 + Math.abs(power) * 6)) < 0) { puff = .55; const p = trail.find(q => q.life <= 0); if (p) { p.life = 1; p.m.position.copy(pos).addScaledVector(fwd, -2.4).add(tv.set((Math.random() - .5) * 2.8, .1, (Math.random() - .5))) } } for (const p of trail) if (p.life > 0) { p.life -= dt * .8; p.m.material.opacity = Math.max(0, p.life) * .5; p.m.scale.setScalar(1.6 - p.life) }
   // the golden arrow shows the nearest thing you have not seen, or the portal
-  let g = null, gd = 1e9; if (race) g = RACE[race.n].position; else { for (const o of WORLD[here].things) if (!o.seen) { const d = o.pos.distanceTo(pos); if (d < gd) { gd = d; g = o.pos } } if (!g && PORTALS[here]) g = PORTALS[here].pos } guide.visible = !!g && playing && !warp && !near; if (g) { guide.position.set(pos.x, pos.y + 5.9 + Math.sin(t * 4) * .15, pos.z); guide.lookAt(g.x, mix(guide.position.y, g.y + 4, .3), g.z); guide.rotateX(-.75) }
+  let g = null, gd = 1e9; if (race) g = RACE[race.n].position; else { for (const o of WORLD[here].things) if (!o.seen) { const d = o.pos.distanceTo(pos); if (d < gd) { gd = d; g = o.pos } } if (!g && PORTALS[here]) g = PORTALS[here].pos } guide.visible = !!g && playing && !warp && !near && !film.on; if (g) { guide.position.set(pos.x, pos.y + 5.9 + Math.sin(t * 4) * .15, pos.z); guide.lookAt(g.x, mix(guide.position.y, g.y + 4, .3), g.z); guide.rotateX(-.75) }
   S.fly(clamp(Math.hypot(vel.x, vel.z) / 45, 0, 1), lift)
 }
 let focus = 0, shown = null
 function lens(dt) {
   if (view.hold > 0) view.hold -= dt; else { const k = Math.exp(-dt * 2.4); view.x *= k; view.y *= k }
-  const tall = innerHeight > innerWidth, far = (tall ? 21 : 16.5) + Math.abs(power) * 3 + (playing ? 0 : tall ? 17 : 5), a = yaw + Math.PI + (playing ? view.x : (tall ? -.3 : -.62) + Math.sin(now * .22) * .22), up = playing ? 6.4 + view.y * 16 : 3.4
+  const tall = innerHeight > innerWidth, far = (tall ? 21 : 16.5) + Math.abs(power) * 3 + (playing ? 0 : tall ? 17 : 5), a = yaw + Math.PI + (film.on ? Math.sin(now * .3) * .55 : playing ? view.x : (tall ? -.3 : -.62) + Math.sin(now * .22) * .22), up = playing ? 6.4 + view.y * 16 : 3.4
   want.set(pos.x + Math.sin(a) * far, pos.y + up, pos.z + Math.cos(a) * far); let gr = -999; for (const w of WORLD) { const x = want.x - w.at.x, z = want.z - w.at.z; if (Math.hypot(x, z) < w.d.r) gr = w.at.y + w.height(x, z) } want.y = Math.max(want.y, gr + 2.5)
   // you stopped at something: walk around it so it is seen well
   const still = playing && near && Math.abs(power) < .3 && view.hold <= 0; focus = mix(focus, still ? 1 : 0, 1 - Math.exp(-dt * 2.2))
-  if (near) shown = near; if (focus > .01 && shown) { const o = shown.pos, f = shown.h.rotation.y, side = Math.sin(Math.atan2(pos.x - o.x, pos.z - o.z) - f) > 0 ? -1 : 1, a = f + side * .5, r = (tall ? 19 : 14) + shown.tall * .35; tv.set(o.x + Math.sin(a) * r, o.y + shown.tall * .75 + 3.5, o.z + Math.cos(a) * r); want.lerp(tv, focus) }
+  if (near) shown = near; if (focus > .01 && shown) { const o = shown.pos, f = shown.h.rotation.y, side = Math.sin(Math.atan2(pos.x - o.x, pos.z - o.z) - f) > 0 ? -1 : 1, a = f + side * (.5 - (film.on ? Math.max(0, film.at) * .075 : 0)), r = (tall ? 19 : 14) + shown.tall * .35; tv.set(o.x + Math.sin(a) * r, o.y + shown.tall * .75 + 3.5, o.z + Math.cos(a) * r); want.lerp(tv, focus) }
   if (snap) camAt.copy(want); else camAt.lerp(want, 1 - Math.exp(-dt * 5)); tv.copy(pos).addScaledVector(fwd, playing ? 9 : 5); tv.y += playing ? 2.2 : 1.8; if (focus > .01 && shown) tv.lerp(want.copy(shown.pos).setY(shown.pos.y + shown.tall * .55), focus); if (snap) look.copy(tv); else look.lerp(tv, 1 - Math.exp(-dt * 7)); snap = false; cam.position.copy(camAt); cam.lookAt(look)
   // leave room for the title and the card
-  const wide = innerWidth > 820; let ox = 0, oy = 0; if (!playing) { if (wide) ox = -innerWidth * .3; else oy = innerHeight * .29 } else if (near) { if (wide) ox = 170; else oy = innerHeight * .13 } view.ox = mix(view.ox ?? ox, ox, 1 - Math.exp(-dt * 4)); view.oy = mix(view.oy ?? oy, oy, 1 - Math.exp(-dt * 4)); cam.setViewOffset(innerWidth, innerHeight, view.ox, view.oy, innerWidth, innerHeight)
+  const wide = innerWidth > 820; let ox = 0, oy = 0; if (!playing) { if (wide) ox = -innerWidth * .3; else oy = innerHeight * .29 } else if (film.on) oy = innerHeight * (near ? .15 : .02); else if (near) { if (wide) ox = 170; else oy = innerHeight * .13 } view.ox = mix(view.ox ?? ox, ox, 1 - Math.exp(-dt * 4)); view.oy = mix(view.oy ?? oy, oy, 1 - Math.exp(-dt * 4)); cam.setViewOffset(innerWidth, innerHeight, view.ox, view.oy, innerWidth, innerHeight)
 }
 function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = innerHeight > innerWidth ? 68 : 58; cam.updateProjectionMatrix() } addEventListener('resize', size); size()
 
@@ -260,12 +272,12 @@ function frame(ms) {
 function tick(dt, draw = true) {
   T0 += dt
   if (warp) { warp.t += dt; const L = calm ? .5 : 1.5, k = warp.t / L; tunnel.visible = true; tunnel.material.uniforms.t.value = T0; tunnel.material.uniforms.o.value = T.MathUtils.smoothstep(k, 0, .3) * (1 - T.MathUtils.smoothstep(k, .7, 1)); if (!warp.done && k > .5) { warp.done = true; start(warp.i); snap = true; view.x = view.y = 0; cool = 2; arrive(warp.i) } if (k >= 1) { const th = warp.then; warp = null; tunnel.visible = false; if (th) goTo(th) } }
-  step(dt, T0); paint(dt, T0); lens(dt)
-  for (const w of WORLD) { const d = Math.abs(w.at.x - pos.x); w.g.visible = d < 430; w.near = d < 80; if (d < 230) { w.ticks.forEach(f => f(calm ? 2 : T0)); w.things.forEach((o, k) => { o.arrow.position.y = o.tall + 2.6 + Math.abs(Math.sin(T0 * 2.6 + k)) * 1.1; o.arrow.rotation.y = T0 * 2; o.arrow.scale.setScalar(o.seen ? .55 : 1) }) } w.sign.rotation.y = Math.atan2(cam.position.x - w.at.x, cam.position.z - w.at.z) }
+  direct(dt); step(dt, T0); paint(dt, T0); lens(dt)
+  for (const w of WORLD) { const d = Math.abs(w.at.x - pos.x); w.g.visible = d < 430; w.near = d < 80; if (d < 230) { w.ticks.forEach(f => f(calm ? 2 : T0)); w.things.forEach((o, k) => { o.arrow.position.y = o.tall + 2.6 + Math.abs(Math.sin(T0 * 2.6 + k)) * 1.1; o.arrow.rotation.y = T0 * 2; o.arrow.visible = !film.on; o.arrow.scale.setScalar(o.seen ? .55 : 1) }) } w.sign.rotation.y = Math.atan2(cam.position.x - w.at.x, cam.position.z - w.at.z) }
   if (WORLD[here].d.things.some(x => x.build)) work(dt, T0)
   for (const l of LETTERS) if (l.g.visible) l.g.rotation.y = T0 * 1.6 + l.k
   sun.target.position.copy(pos); sun.position.set(pos.x + 55, pos.y + 88, pos.z - 70); sky.position.copy(cam.position); if (draw) { ui.map(pos, yaw); R.render(scene, cam) }
 }
 document.fonts.load('800 40px Bricolage').catch(() => { }).finally(() => { R.setAnimationLoop(frame); ui.ready() })
-ui.wire({ play() { if (playing) return; S.start(); playing = true; start(0); snap = true; ui.place(0); ui.letters(got); S.setRoot(ISLANDS[0].root) }, travel, build, workshop() { goTo(THINGS.find(o => o.t.build)) }, open: k => goTo(THINGS.find(o => o.id === k)), islands: WORLD.map(w => ({ x: w.at.x, z: w.at.z, r: w.d.r, things: w.things.map(o => ({ x: o.pos.x, z: o.pos.z, id: o.id, name: o.t.name, o })) })), sound: S, close() { near && (near.seen = true) } })
-window.world = { keys, run(s, d = 1 / 60) { for (let i = 0, n = Math.round(s / d); i < n; i++) tick(d, i === n - 1) }, travel, goTo: k => goTo(THINGS.find(o => o.id === k)), put(x, y, z, a) { pos.set(x, y, z); if (a != null) yaw = a }, info: () => ({ here, pos: pos.toArray().map(Math.round), playing, warp: !!warp, near: near?.t.name, got: got.size, calls: R.info.render.calls, tris: R.info.render.triangles, ratio, slow }), PORTALS, LETTERS, RACE, THINGS }
+ui.wire({ play() { if (playing) return; S.start(); playing = true; start(0); snap = true; ui.place(0); ui.letters(got); S.setRoot(ISLANDS[0].root) }, travel, watch, stop, progress: () => film.on ? (Math.max(0, film.i) + (film.at > 0 ? clamp(film.at / film.hold, 0, 1) : 0)) / film.list.length : 0, build, workshop() { goTo(THINGS.find(o => o.t.build)) }, open: k => goTo(THINGS.find(o => o.id === k)), islands: WORLD.map(w => ({ x: w.at.x, z: w.at.z, r: w.d.r, things: w.things.map(o => ({ x: o.pos.x, z: o.pos.z, id: o.id, name: o.t.name, o })) })), sound: S, close() { near && (near.seen = true) } })
+window.world = { keys, run(s, d = 1 / 60) { for (let i = 0, n = Math.round(s / d); i < n; i++) tick(d, i === n - 1) }, travel, goTo: k => goTo(THINGS.find(o => o.id === k)), put(x, y, z, a) { pos.set(x, y, z); if (a != null) yaw = a }, info: () => ({ here, pos: pos.toArray().map(Math.round), playing, warp: !!warp, near: near?.t.name, got: got.size, calls: R.info.render.calls, tris: R.info.render.triangles, ratio, slow }), PORTALS, LETTERS, RACE, THINGS, film }

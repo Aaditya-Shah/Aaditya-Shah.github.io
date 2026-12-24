@@ -75,7 +75,6 @@ export const ISLANDS = [
     things: [
       { model: 'shield', name: 'NexHunter Algorithm', when: 'Since November 2025', text: 'My AI platform for ethical hacking. It uses many AI models for reconnaissance and learning, only with permission.', img: 'nexhunter', links: [open('https://algorithm.yantraiot.com/'), code('NexHunter_Algorithm')] },
       { model: 'satellite', name: 'GreenWatch', when: 'NASA Space Apps, October 2025', text: 'I led the team. In 48 hours we made a site that watches plants from space with NASA data and AI, and became a Global Nominee.', img: 'greenwatch', links: [code('Nasa_BioBoomWatch')] },
-      { model: 'flag', name: 'Capture the flag', when: 'November 2025', text: 'I took part in the Chaitanya CTF 2025 to test my hacking against others.' },
       { model: 'brain', name: 'Breaking AI safely', when: 'Since 2025', text: 'I look for sentences that trick big AI models into breaking their own rules. I found such weak spots in Google’s AI and reported them.' },
       { model: 'flag', name: 'Capture the flag', when: 'November 2025', text: 'I took part in Chaitanya CTF 2025, a contest where you break into practice systems to find hidden flags.' },
       { model: 'ballot', name: 'Nepal Votes 2025', when: 'Concept', text: 'What could election night look like on your phone? A demo with voting screens and live charts. It is an idea to try, not a real voting system.' },
@@ -120,3 +119,5 @@ export const ISLANDS = [
       { model: 'train', name: 'The train home', when: 'First semester holiday', text: 'I had been on trains before, but never with my friends. Not everything went to plan, and we still had a lot of fun. From now on I prefer the plane.' } ] },
 ]
 export const SECRET = 'TIMETRAVELER'
+// what the Watch button shows, in this order
+export const FILM = ['Always at the computer', 'My first GTA', 'The first hack', 'The home lab', 'My first game hack', 'My own apps', 'Free Fire', 'The day we stopped', 'Worlds made of blocks', 'Hello, GitHub', 'Keeping the light on', 'Back on my feet', 'Nexpaint', 'Building again', 'The day we went viral', 'NexHunter Algorithm', 'GreenWatch', 'RemoteRust', 'EarthScope GodView', 'Khabri', 'My first helicopter', 'The train home', 'My crew', 'My people', 'The idea machine', 'What comes next']

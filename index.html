@@ -23,7 +23,7 @@
 <main id="title">
   <h1>Aaditya Shah</h1>
   <p>I turn wild ideas into real things, with AI as my crew. Take my airship and fly through my life to find them.</p>
-  <div class="row"><button id="go" class="btn main" type="button">Start flying</button><button class="btn" type="button" data-open="listbox">See everything as a list</button></div>
+  <div class="row"><button id="go" class="btn main" type="button">Start flying</button><button class="btn" type="button" data-watch><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z" fill="currentColor"/></svg>Watch the film</button><button class="btn" type="button" data-open="listbox">Open the list</button></div>
   <p id="fail" hidden>This browser cannot show the 3D world. Open the list, everything is in there.</p>
   <noscript>The world needs JavaScript. You can still <a href="https://github.com/Aaditya-Shah">see my work on GitHub</a> or <a href="https://www.linkedin.com/in/skillaaditya">chat with me on LinkedIn</a>.</noscript>
 </main>
@@ -31,7 +31,7 @@
 <div id="hud">
   <header>
     <div id="left"><div id="where" aria-live="polite"></div><div id="slots" role="img" aria-label="0 of 12 letters found"></div></div>
-    <nav aria-label="Main"><button class="btn main" type="button" data-open="chat">Chat<span class="wide">&nbsp;with me</span></button><button class="btn" type="button" id="build">Build<span class="wide">&nbsp;an idea</span></button><button class="btn" type="button" data-open="listbox">List</button><button class="btn" type="button" data-open="mapbox">Map</button><button class="btn" type="button" id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="mute" d="m16 9.500 5 5m0-5-5 5"/></svg></button></nav>
+    <nav aria-label="Main"><button class="btn main" type="button" data-open="chat">Chat<span class="wide">&nbsp;with me</span></button><button class="btn" type="button" id="build">Build<span class="wide">&nbsp;an idea</span></button><button class="btn" type="button" data-open="listbox">List</button><button class="btn" type="button" data-open="mapbox">Map</button><button class="btn icon" type="button" data-watch aria-label="Watch the film" title="Watch the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z" fill="currentColor"/></svg></button><button class="btn" type="button" id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="mute" d="m16 9.500 5 5m0-5-5 5"/></svg></button></nav>
   </header>
   <output id="race" hidden></output>
   <button id="minimap" type="button" data-open="mapbox" aria-label="Open the big map"><canvas id="mini" width="300" height="300"></canvas></button>
@@ -39,6 +39,8 @@
   <div id="pads"><button type="button" data-hold="up">Up</button><button type="button" data-hold="down">Down</button><button type="button" data-hold="boost">Fast</button></div>
   <footer><button id="prev" type="button" aria-label="Travel one island back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div id="years"></div><button id="next" type="button" aria-label="Travel to the next island"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></footer>
 </div>
+
+<div id="film" hidden><button id="halt" type="button" aria-label="Stop the film and take the controls"></button><div id="cap" aria-live="polite"><img id="capimg" alt="" hidden><div><small id="capwhen"></small><strong id="capname"></strong><p id="captext"></p></div></div><p id="tap">Tap or press any key to take the controls</p><i id="bar"></i></div>
 
 <aside id="card" aria-live="polite" inert>
   <button id="x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
