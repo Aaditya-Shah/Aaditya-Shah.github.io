@@ -139,7 +139,7 @@ dialog .btn.main { background: var(--gold) }
   #all li { grid-template-columns: 1fr; gap: 10px }
   #toast { bottom: calc(250px + var(--safe-b)); width: max-content }
 }
-@media (max-width: 699px) { #bigmap { height: 1040px; margin-top: 26px } }
+@media (max-width: 699px) { #bigmap { height: 1380px; margin-top: 26px } }
 @media (pointer: coarse) {
   #stick { display: grid; place-items: center; position: absolute; left: 18px; bottom: calc(92px + var(--safe-b)); width: 130px; height: 130px; border-radius: 50%; background: rgba(17, 23, 56, .45); border: 3px solid rgba(255, 255, 255, .55); touch-action: none }
   #stick i { width: 56px; height: 56px; border-radius: 50%; background: var(--ink) }

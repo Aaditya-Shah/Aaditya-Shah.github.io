@@ -143,7 +143,7 @@ const air = new T.Points(new T.BufferGeometry().setAttribute('position', new T.F
 // ---------- letters of the secret dream
 const got = new Set(JSON.parse(localStorage.getItem('letters') || '[]'))
 SECRET.split('').forEach((c, k) => {
-  const i = WORLD[Math.min(k * 9 / 11 + .001 | 0, 9)], a = 3.6 + k * 1.9, r = i.d.r * (.98 + (k % 3) * .12), g = new T.Group()
+  const i = WORLD[k * (WORLD.length - 1) / 11 + .001 | 0], a = 3.6 + k * 1.9, r = i.d.r * (.98 + (k % 3) * .12), g = new T.Group()
   put(g, cyl(1.5, 1.5, .35, 28), mat('#ffc857', { metalness: .45, roughness: .3 }), 0, 0, 0, Math.PI / 2); put(g, tor(1.5, .16), glow('#fff2b0', .9))
   for (const s of [0, Math.PI]) { const f = face(2.2, 2.2, (x, w) => { x.font = `800 ${w * .82}px Bricolage, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#6a2a10'; x.fillText(c, w / 2, w * .54) }, 128); f.rotation.y = s; f.position.z = s ? -.2 : .2; f.material.side = T.FrontSide; g.add(f) }
   g.position.set(i.at.x + Math.cos(a) * r, i.at.y + 9 + (k % 3) * 4, i.at.z + Math.sin(a) * r); g.visible = !got.has(k); scene.add(g); LETTERS.push({ g, k })
@@ -182,8 +182,8 @@ canvas.addEventListener('pointerup', e => { if (drag && drag.m < 8 && playing) {
 function goTo(o) { if (o.isl.i !== here) { travel(o.isl.i, o); return } auto = { o, t: 0 }; S.sfx.click() }
 function travel(i, then) { if (warp || i < 0 || i >= WORLD.length) return; race = null; warp = { t: 0, i, then, from: here, done: false }; auto = null; near = null; ui.close(); S.sfx.warp(); tunnel.material.uniforms.a.value.set(ISLANDS[i].accent); tunnel.material.uniforms.b.value.set(ISLANDS[i].sky[0]); ui.warp(ISLANDS[i]) }
 function arrive(i) { here = i; S.setRoot(ISLANDS[i].root); ui.place(i); S.sfx.land() }
-function visit(o) { near = o; const v = new Set(JSON.parse(localStorage.getItem('seen') || '[]')); v.add(o.id); localStorage.setItem('seen', JSON.stringify([...v])); o.seen = true; ui.show(o.t, o.isl.d, v.size, THINGS.length); S.sfx.open() }
-{ const v = new Set(JSON.parse(localStorage.getItem('seen') || '[]')); THINGS.forEach(o => o.seen = v.has(o.id)) }
+function visit(o) { near = o; const v = new Set(JSON.parse(localStorage.getItem('found') || '[]')); v.add(o.id); localStorage.setItem('found', JSON.stringify([...v])); o.seen = true; ui.show(o.t, o.isl.d, v.size, THINGS.length); S.sfx.open() }
+{ const v = new Set(JSON.parse(localStorage.getItem('found') || '[]')); THINGS.forEach(o => o.seen = v.has(o.id)) }
 
 const cA = new T.Color(), cB = new T.Color(), sideways = V(), fwd = V(), want = V(), tv = V(); let bolt = 0, nextBolt = 5
 function paint(dt, t) {
@@ -221,7 +221,7 @@ function step(dt, t) {
   if (playing && !warp) {
     for (const p of PORTALS) if (cool < 0 && Math.abs(pos.x - p.pos.x) < 1.6 && Math.hypot(pos.y + 1 - p.pos.y, pos.z - p.pos.z) < 8) { travel(vel.x >= 0 ? p.i + 1 : p.i); break }
     for (const l of LETTERS) if (l.g.visible && l.g.position.distanceToSquared(tv.copy(pos).setY(pos.y + 1.5)) < 24) { l.g.visible = false; got.add(l.k); localStorage.setItem('letters', JSON.stringify([...got])); S.sfx.letter(); ui.letters(got); ui.toast(got.size < SECRET.length ? `Letter found. ${SECRET.length - got.size} more and you know my secret dream.` : 'You found them all!', 4); if (got.size === SECRET.length) { S.sfx.win(); ui.secret() } }
-    const nx = race ? race.n : 0, r = RACE[nx]; if (Math.abs(here - 1) < 1 && r.position.distanceTo(tv.copy(pos).setY(pos.y + 1.2)) < 5.6) { if (!race) race = { n: 0, t }; race.n++; S.sfx.ring(race.n); if (race.n === RACE.length) { const s = t - race.t, b = +localStorage.getItem('race') || 1e9; if (s < b) localStorage.setItem('race', s); ui.toast(`Race done in ${s.toFixed(1)} seconds. ${s < b ? 'New best!' : 'Your best: ' + b.toFixed(1)}`, 6); S.sfx.win(); race = null; ui.race() } }
+    const nx = race ? race.n : 0, r = RACE[nx]; if (WORLD[here].d.race && r.position.distanceTo(tv.copy(pos).setY(pos.y + 1.2)) < 5.6) { if (!race) race = { n: 0, t }; race.n++; S.sfx.ring(race.n); if (race.n === RACE.length) { const s = t - race.t, b = +localStorage.getItem('race') || 1e9; if (s < b) localStorage.setItem('race', s); ui.toast(`Race done in ${s.toFixed(1)} seconds. ${s < b ? 'New best!' : 'Your best: ' + b.toFixed(1)}`, 6); S.sfx.win(); race = null; ui.race() } }
     if (race) { ui.race(race.n, RACE.length, t - race.t); if (t - race.t > 120) { race = null; ui.race() } }
     let c = 0; for (const w of WORLD) if (Math.abs(w.at.x - pos.x) < Math.abs(WORLD[c].at.x - pos.x)) c = w.i; if (c !== here) arrive(c)
     let n = null, nd = 1e9; for (const o of WORLD[here].things) { const d = Math.hypot(o.pos.x - pos.x, o.pos.z - pos.z); if (d < nd) { nd = d; n = o } } if (n && nd < 13 && pos.y - n.pos.y < 26) { if (n !== near && (!auto || auto.o === n)) visit(n) } else if (near && nd > 20) { near = null; ui.close() }

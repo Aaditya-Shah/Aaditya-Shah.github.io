@@ -16,23 +16,34 @@ export const CONTACT = [
 ]
 
 export const ISLANDS = [
-  { years: 'Before 2019', short: '<2019', title: 'The spark', line: 'A kid in Nepal, a home router and a lot of questions.',
+  { years: '2014 – 2015', short: '14–15', title: 'The spark', line: 'A kid in Nepal, a home router and a lot of questions.',
     sky: ['#3c6fd1', '#ffd9a0', '#fff1c9'], ground: ['#8fce6b', '#6fb257', '#a9805b'], accent: '#ffc857', tree: 'round', air: 'dust', r: 30, root: 0,
     things: [
-      { model: 'router', name: 'The first hack', when: '2014', text: 'Around second grade I found the admin page of our home router. Then came the command line, Lua, GameGuardian and Cheat Engine. I wanted to know how everything worked.' },
-      { model: 'coin', name: 'Seeing Bitcoin early', when: '2014', text: 'I read about Bitcoin in second grade and told my family to buy some. I was the kid talking about digital money.' },
+      { model: 'retro', name: 'The first computer', when: 'Where it all started', text: 'I sat at a computer almost as soon as I could sit. First came the games. Then I wanted to know what was behind them.' },
+      { model: 'router', name: 'The first hack', when: '2014', text: 'Around second grade I found the admin page of our home router, and then the command line. I wanted to know how everything worked.' },
+      { model: 'coin', name: 'Seeing Bitcoin early', when: '2014', text: 'I read about Bitcoin in second grade and told my family to buy some. I was the kid talking about digital money.' } ] },
+  { years: '2015 – 2017', short: '15–17', title: 'Hello, internet', line: 'If there are pages out there, I can make one too.',
+    sky: ['#2f7fc4', '#bfe8ff', '#f4fff2'], ground: ['#a5d86a', '#7fbb4f', '#8a6f52'], accent: '#ff9ec4', tree: 'blossom', air: 'dust', r: 28, root: 2,
+    things: [
       { model: 'tags', name: 'My first web pages', when: '2015', text: 'In third grade I made my first tiny web pages. I never really stopped.' },
-      { model: 'phone', name: 'My own apps', when: '2017', text: 'I built phone apps with no-code tools and tried to earn with them. It taught me how the app business really works.' } ] },
-  { years: '2019 – 2020', short: '19–20', title: 'The arena', line: 'Five years of competitive gaming, and I was right in it.',
+      { model: 'tv', name: 'Making videos', when: 'As a kid', text: 'I started many YouTube channels. One day I want to launch one called Visionary Minds.', links: [{ label: 'Open YouTube', href: 'https://youtube.com/Gamingkaraaj', main: true }] } ] },
+  { years: '2017 – 2018', short: '17–18', title: 'My own apps', line: 'Ten years old, and already asking how apps make money.',
+    sky: ['#0f6e8c', '#ffe08a', '#fff6d6'], ground: ['#f0cf7a', '#d9ae55', '#8c6a4a'], accent: '#4fdcc6', tree: 'palm', air: 'dust', r: 28, root: 4,
+    things: [
+      { model: 'phone', name: 'My own apps', when: '2017', text: 'I built phone apps with no-code tools and tried to earn with them. It taught me how the app business really works.' },
+      { model: 'globe', name: 'How does the internet earn?', when: 'At ten years old', text: 'I tried ads, macros and VPNs to see how money moves online, and where the weak spots are.' } ] },
+  { years: '2018 – 2019', short: '18–19', title: 'The arena', line: 'Five years of competitive gaming start here.',
     sky: ['#3a1f7a', '#ff8a7a', '#ffc6a0'], ground: ['#e2945f', '#c8743f', '#7d4a4a'], accent: '#ff7a66', tree: 'cactus', air: 'ember', r: 30, root: 3, race: true,
     things: [
-      { model: 'gamepad', name: 'Competitive gaming', when: '2018 to 2023', text: 'Long nights, fast reflexes and team strategy. Games taught me to read a system before I touch it. Fly through the first gold ring here to start a race.' },
-      { model: 'robot', name: 'Scripts and mods', when: '2019', text: 'I changed games, automated the boring parts with Lua and macros, and learned how software can be bent.' } ] },
+      { model: 'gamepad', name: 'Competitive gaming', when: '2018 to 2023', text: 'Long nights, fast reflexes and team strategy. Games taught me to read a system before I touch it. Fly through the first gold ring here to start a race.' } ] },
+  { years: '2019 – 2020', short: '19–20', title: 'Bending the rules', line: 'Playing games was fun. Changing them was better.',
+    sky: ['#1f1b4d', '#7a5cff', '#ffb3d9'], ground: ['#6a78d8', '#515cb8', '#373a72'], accent: '#a593ff', tree: 'crystal', air: 'firefly', r: 27, root: 1,
+    things: [
+      { model: 'robot', name: 'Scripts and mods', when: '2019', text: 'Lua, GameGuardian, Cheat Engine and macros. I changed games, let scripts do the boring parts and learned how software can be bent.' } ] },
   { years: '2020 – 2021', short: '20–21', title: 'Joining the builders', line: 'The day I opened a GitHub account.',
     sky: ['#175f86', '#a8f0d2', '#eafff0'], ground: ['#5cc98a', '#3fa56f', '#5b6f7a'], accent: '#4fdcc6', tree: 'pine', air: 'firefly', r: 27, root: 5,
     things: [
-      { model: 'branch', name: 'Hello, GitHub', when: '24 September 2020', text: 'The day I joined GitHub. Today there are 85 repositories in my account, public and private.', links: [{ label: 'Open my GitHub', href: 'https://github.com/Aaditya-Shah', main: true }] },
-      { model: 'tv', name: 'Making videos', when: 'As a kid', text: 'I started many YouTube channels. One day I want to launch one called Visionary Minds.', links: [{ label: 'Open YouTube', href: 'https://youtube.com/Gamingkaraaj', main: true }] } ] },
+      { model: 'branch', name: 'Hello, GitHub', when: '24 September 2020', text: 'The day I joined GitHub. Today there are 85 repositories in my account, public and private.', links: [{ label: 'Open my GitHub', href: 'https://github.com/Aaditya-Shah', main: true }] } ] },
   { years: '2021 – 2022', short: '21–22', title: 'The storm', line: 'School got heavy. I kept the light on.',
     sky: ['#1b2440', '#54678c', '#8ea2c4'], ground: ['#5f7f86', '#48656f', '#3d4557'], accent: '#8fb4ff', tree: 'pine', air: 'rain', r: 26, root: 9,
     things: [ { model: 'lighthouse', name: 'Keeping the light on', when: '2021 to 2022', text: 'High school was hard and motivation was low. Good friends helped, and I learned to keep going when nothing works yet.' } ] },
@@ -48,6 +59,7 @@ export const ISLANDS = [
     sky: ['#6a2fb8', '#ff9f6b', '#ffe1a8'], ground: ['#d9b56a', '#bd9350', '#80566b'], accent: '#ffc857', tree: 'palm', air: 'ember', r: 30, root: 4,
     things: [
       { model: 'home', name: 'YantraIoT', when: 'Co-founder', text: 'I am co-founder of YantraIoT, where we make homes smart in Nepal. The code is private, so ask me about it.', links: [{ label: 'Ask me', href: LINKEDIN, main: true }] },
+      { model: 'crowd', name: 'The day we went viral', when: 'With YantraIoT', text: 'One local event sent millions of requests to our server, until it gave up. I pointed the crowd to our channel, and it grew into a community of more than 14,000 people.' },
       { model: 'book', name: 'Hack Club learning site', when: 'September 2025', text: 'Pragati Sikshya, a learning platform with many small apps. It reached the top 10 of the Hack Club teen hackathon.', img: 'hackclub', links: [code('Pragati_Sikshya')] } ] },
   { years: '2025 – 2026', short: '25–26', title: 'Space and security', line: 'NASA data by day, breaking AI by night.',
     sky: ['#070b24', '#31357f', '#6a5cd6'], ground: ['#6b6fc4', '#4d4f9c', '#2f2f66'], accent: '#5cff8f', tree: 'crystal', air: 'star', r: 34, root: 0,
@@ -56,6 +68,7 @@ export const ISLANDS = [
       { model: 'satellite', name: 'GreenWatch', when: 'NASA Space Apps, October 2025', text: 'I led the team. In 48 hours we made a site that watches plants from space with NASA data and AI, and became a Global Nominee.', img: 'greenwatch', links: [code('Nasa_BioBoomWatch')] },
       { model: 'flag', name: 'Capture the flag', when: 'November 2025', text: 'I took part in the Chaitanya CTF 2025 to test my hacking against others.' },
       { model: 'brain', name: 'Breaking AI safely', when: 'Since 2025', text: 'I look for sentences that trick big AI models into breaking their own rules. I found such weak spots in Google’s AI and reported them.' },
+      { model: 'flag', name: 'Capture the flag', when: 'November 2025', text: 'I took part in Chaitanya CTF 2025, a contest where you break into practice systems to find hidden flags.' },
       { model: 'ballot', name: 'Nepal Votes 2025', when: 'Concept', text: 'What could election night look like on your phone? A demo with voting screens and live charts. It is an idea to try, not a real voting system.' },
       { model: 'bubble', name: 'WhatsApp AI bridge', when: 'June 2026', text: 'Answers your chats with an AI model that runs on your own computer. Nothing goes to the cloud.', links: [code('Whatsapp-Lmstudio-Local-Ai-Bridge')] } ] },
   { years: '2026 – 2027', short: '26–27', title: 'Building everything', line: 'If I can imagine it, I try to build it.',
@@ -77,6 +90,7 @@ export const ISLANDS = [
     things: [
       { model: 'machine', name: 'The idea machine', when: 'Your turn', text: 'Tell my little crew what to build and watch them put it together.', center: true, build: true },
       { model: 'crew', name: 'My crew', when: 'Every day', text: 'I dream it, I decide how it must look and feel, and I direct a crew of AI helpers. They build, I test, we break it and we build it again. That is how I can take on almost anything I can imagine.' },
+      { model: 'people', name: 'My people', when: 'Always growing', text: 'Nobody goes far alone. I learn from and work with bug hunters credited by NASA, MIT and Google, senior engineers at Microsoft, Y Combinator founders and maths olympiad gold medalists.', links: [{ label: 'Connect on LinkedIn', href: LINKEDIN, main: true }] },
       { model: 'steps', name: 'From wild idea to real thing', when: 'The recipe', text: 'Dream it. Describe it so well that a machine understands. Try it. Break it. Say what is wrong. Repeat until it feels like magic. This whole world was made that way.' },
       { model: 'coil', name: 'Never stop experimenting', when: 'Since always', text: 'I take toys apart, build small Tesla coils and try things that sometimes go bang. Nikola Tesla is my hero.' } ] },
   { years: 'BionicLab.si', short: 'Lab', title: 'BionicLab.si', line: 'My lab name for what comes after 2027.',
