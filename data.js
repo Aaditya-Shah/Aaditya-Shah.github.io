@@ -54,7 +54,7 @@ export const ISLANDS = [
       { model: 'satellite', name: 'GreenWatch', when: 'NASA Space Apps, October 2025', text: 'I led the team. We watched plants grow from space with NASA satellite data and AI, and became a Global Nominee.', links: [code('Nasa_BioBoomWatch')] },
       { model: 'flag', name: 'Capture the flag', when: 'November 2025', text: 'I took part in the Chaitanya CTF 2025 to test my hacking against others.' },
       { model: 'bubble', name: 'WhatsApp AI bridge', when: 'June 2026', text: 'Answers your chats with an AI model that runs on your own computer. Nothing goes to the cloud.', links: [code('Whatsapp-Lmstudio-Local-Ai-Bridge')] } ] },
-  { years: '2026 – 2027', short: '26–27', title: 'Building everything', line: 'Browsers, maps, worlds and tools. 2027 comes next.',
+  { years: '2026 – 2027', short: '26–27', title: 'Building everything', line: 'Browsers, worlds, circuits and maps. 2027 comes next.',
     sky: ['#1677c9', '#8ff0e0', '#fffbd6'], ground: ['#63d47e', '#3fb068', '#8b6a52'], accent: '#ff7a66', tree: 'palm', air: 'firefly', r: 50, root: 7,
     things: [
       { model: 'browser', name: 'Aster', when: 'December 2026', text: 'A light desktop browser in Rust, with vertical tabs, tracker blocking and tabs that go to sleep.', img: 'aster', links: [{ ...code('stealth-rust-agentic-browser-astra'), main: true }] },
@@ -62,7 +62,7 @@ export const ISLANDS = [
       { model: 'chart', name: 'TerraTrace', when: 'NASA Space Apps 2026', text: 'Pick a place. It tests NASA’s record and tells you if the climate there is really changing.', img: 'terratrace', links: [open('https://terratrace.yantraiot.com'), code('terratrace')] },
       { model: 'globe', name: 'EarthScope GodView', when: 'November 2026', text: 'Click anywhere on the globe for weather, air, soil, hazards and crop prices.', img: 'earthscope', links: [open('https://earthscope.yantraiot.com'), code('earthscope-godview')] },
       // hidden: { model: 'camera', name: 'Rust Animate', when: 'Private', text: 'Type an idea and get a finished video, with characters, voices, music and effects.', img: 'animate', links: [chat] },
-      // hidden: { model: 'board', name: 'RustSimulators', when: 'Private', text: 'Build and run Arduino circuits on your computer, without buying any hardware.', img: 'simulators', links: [chat] },
+      { model: 'board', name: 'RustSimulators', when: 'Private', text: 'Build and run Arduino circuits on your computer, without buying any hardware.', img: 'simulators', links: [chat] },
       { model: 'blocks', name: 'Roblox worlds', when: 'Private', text: 'I am building an original Roblox world with arenas, farms, races and pets.', links: [{ label: 'Ask about it', href: LINKEDIN, main: true }] },
       { model: 'radio', name: 'Khabri', when: 'August 2026', text: 'Searches the live web and reads you a short briefing in ten Indian languages or English.', links: [code('Khabri')] },
       { model: 'wrench', name: 'RepairPulse', when: 'October 2026, team NexHunter', text: 'Brings customers, repairers and couriers together, and checks its own AI predictions.', links: [code('repairpulse')] },
