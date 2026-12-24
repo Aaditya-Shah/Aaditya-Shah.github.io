@@ -1,0 +1,43 @@
+// The flat parts: title, cards, maps, list and buttons.
+import { ISLANDS, CONTACT, SECRET, EMAIL } from './data.js'
+const $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k.filter(x => x != null)); return e }
+const link = l => { const a = el('a', { className: 'btn' + (l.main ? ' main' : ''), href: l.href, textContent: l.label }); if (!l.href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener' } return a }
+let W, at = 0, toastT
+const mini = $('#mini'), big = $('#bigmap'), mx = mini.getContext('2d')
+export const ui = {
+  modal: () => !!document.querySelector('dialog[open]'),
+  ready() { document.body.classList.add('ready') },
+  wire(w) {
+    W = w
+    const go = $('#go'); go.onclick = () => { document.body.classList.add('playing'); w.play(); $('#world').focus(); this.toast(matchMedia('(pointer: coarse)').matches ? 'Move with the stick. Tap anything to fly to it.' : 'Fly with W A S D or the arrow keys. Click anything to fly to it.', 7) }
+    ISLANDS.forEach((d, i) => { const b = el('button', { type: 'button', title: d.title }, el('i'), el('span', { textContent: d.short })); b.setAttribute('aria-label', `Travel to ${d.years}: ${d.title}`); b.style.setProperty('--c', d.accent); b.onclick = () => w.travel(i); $('#years').append(b) })
+    $('#next').onclick = () => w.travel(Math.min(at + 1, ISLANDS.length - 1)); $('#prev').onclick = () => w.travel(Math.max(at - 1, 0))
+    const s = $('#sound'), ss = () => { s.setAttribute('aria-pressed', w.sound.isOn()); s.textContent = w.sound.isOn() ? 'Sound on' : 'Sound off' }; ss(); s.onclick = () => { w.sound.toggle(); ss() }
+    document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { w.sound.sfx.click(); $('#' + b.dataset.open).showModal(); if (b.dataset.open === 'mapbox') drawBig() }))
+    document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close() }))
+    CONTACT.forEach(c => $('#ways').append(link(c)))
+    $('#copy').onclick = async e => { try { await navigator.clipboard.writeText(EMAIL); e.target.textContent = 'Email copied' } catch { e.target.textContent = EMAIL } }
+    $('#x').onclick = () => { this.close(); w.close() }
+    addEventListener('keydown', e => { if (!document.body.classList.contains('playing') || this.modal() || e.ctrlKey || e.metaKey) return; if (e.key === 'm' || e.key === 'M') $('[data-open=mapbox]').click(); if (e.key === 'Escape') { this.close(); w.close() } if (e.key === ']') $('#next').click(); if (e.key === '[') $('#prev').click() })
+    list(w); $('#slots').append(...SECRET.split('').map((c, i) => el('b', { textContent: '?', className: i === 4 ? 'gap' : '' })))
+  },
+  letters(got) { [...$('#slots').children].forEach((b, i) => { const g = got.has(i); if (g && !b.classList.contains('on')) b.classList.add('on'); b.textContent = g ? SECRET[i] : '?' }); $('#slots').setAttribute('aria-label', `${got.size} of ${SECRET.length} letters found`) },
+  secret() { setTimeout(() => $('#dream').showModal(), 900) },
+  place(i) { at = i; const d = ISLANDS[i]; document.documentElement.style.setProperty('--accent', d.accent); [...$('#years').children].forEach((b, k) => { b.classList.toggle('on', k === i); if (k === i) { b.setAttribute('aria-current', 'true'); b.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'smooth' }) } else b.removeAttribute('aria-current') }); $('#prev').disabled = !i; $('#next').disabled = i === ISLANDS.length - 1; const n = $('#where'); n.replaceChildren(el('strong', { textContent: d.title }), el('span', { textContent: d.line })); n.classList.remove('in'); void n.offsetWidth; n.classList.add('in') },
+  show(t, d, seen, all) { const c = $('#card'); $('#pic').hidden = !t.img; if (t.img) { $('#pic').src = `img/${t.img}.jpg`; $('#pic').alt = `${t.name} on screen` } $('#when').textContent = t.when; $('#name').textContent = t.name; $('#text').textContent = t.text; $('#links').replaceChildren(...(t.links || []).map(link)); $('#seen').textContent = `${seen} of ${all} found`; $('#search').hidden = !t.search; if (t.search) search(); c.classList.add('open'); c.inert = false; c.scrollTop = 0; document.body.classList.add('reading') },
+  close() { $('#card').classList.remove('open'); $('#card').inert = true; document.body.classList.remove('reading') },
+  warp(d) { const w = $('#warp'); w.textContent = d.years; w.classList.remove('go'); void w.offsetWidth; w.classList.add('go') },
+  toast(m, s = 4) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), s * 1000) },
+  race(n, all, t) { const r = $('#race'); r.hidden = n == null; if (n != null) r.textContent = `Ring ${n} of ${all}   ${t.toFixed(1)} s` },
+  map(p, yaw) { if (!W || !document.body.classList.contains('playing')) return; const s = mini.width, k = s / 210, I = W.islands; mx.clearRect(0, 0, s, s); mx.save(); mx.beginPath(); mx.arc(s / 2, s / 2, s / 2, 0, 7); mx.clip(); mx.fillStyle = 'rgba(14,20,56,.72)'; mx.fillRect(0, 0, s, s); const X = x => s / 2 + (x - p.x) * k, Y = z => s / 2 + (z - p.z) * k
+    I.forEach((o, i) => { if (Math.abs(o.x - p.x) > 220) return; mx.fillStyle = ISLANDS[i].ground[0]; mx.beginPath(); mx.arc(X(o.x), Y(o.z), o.r * k, 0, 7); mx.fill(); o.things.forEach(q => { mx.fillStyle = q.o.seen ? 'rgba(14,20,56,.55)' : '#fff'; mx.beginPath(); mx.arc(X(q.x), Y(q.z), q.o.seen ? 5 : 7, 0, 7); mx.fill() }); if (I[i + 1]) { mx.strokeStyle = ISLANDS[i + 1].accent; mx.lineWidth = 7; mx.beginPath(); mx.moveTo(X(o.x + o.r + 15), Y(o.z) - 8 * k); mx.lineTo(X(o.x + o.r + 15), Y(o.z) + 8 * k); mx.stroke() } })
+    mx.translate(s / 2, s / 2); mx.rotate(-yaw + Math.PI); mx.fillStyle = '#ffc857'; mx.strokeStyle = '#0e1438'; mx.lineWidth = 4; mx.beginPath(); mx.moveTo(0, -17); mx.lineTo(12, 13); mx.lineTo(0, 6); mx.lineTo(-12, 13); mx.closePath(); mx.stroke(); mx.fill(); mx.restore() },
+}
+function drawBig() {
+  const I = W.islands, n = I.length, seen = new Set(JSON.parse(localStorage.getItem('seen') || '[]')); big.replaceChildren()
+  const tall = innerWidth < 700, spot = i => tall ? [50 + Math.sin(i * 1.25) * 24, 6 + i * 9.8] : [6 + i * 9.8, 50 + Math.sin(i * 1.05) * 24]
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true'); let d = ''; for (let i = 0; i < n; i++) { const [x, y] = spot(i); if (!i) d = `M${x} ${y}`; else { const [a, b] = spot(i - 1); d += tall ? `C${a} ${(b + y) / 2} ${x} ${(b + y) / 2} ${x} ${y}` : `C${(a + x) / 2} ${b} ${(a + x) / 2} ${y} ${x} ${y}` } } const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); s.append(p); big.append(s)
+  ISLANDS.forEach((o, i) => { const [x, y] = spot(i), f = o.things.filter((_, k) => seen.has(i + '-' + k)).length, b = el('button', { type: 'button', className: i === at ? 'here' : '' }, el('i'), el('strong', { textContent: o.years }), el('span', { textContent: `${f} of ${o.things.length} found` })); b.style.cssText = `left:${x}%;top:${y}%;--g:${o.ground[0]};--h:${o.ground[2]};--c:${o.accent}`; b.onclick = () => { $('#mapbox').close(); if (i !== at) W.travel(i) }; big.append(b) })
+}
+function list(w) { const L = $('#all'); [...ISLANDS].reverse().forEach(d => { const i = ISLANDS.indexOf(d), s = el('section', {}, el('h3', { textContent: d.title === d.years ? d.title : `${d.years}: ${d.title}` }), el('p', { textContent: d.line })), u = el('ul'); d.things.forEach((t, k) => { const f = el('button', { type: 'button', className: 'btn', textContent: 'Fly there' }); f.onclick = () => { $('#listbox').close(); if (!document.body.classList.contains('playing')) $('#go').click(); w.open(i + '-' + k) }; u.append(el('li', {}, t.img ? el('img', { src: `img/${t.img}.jpg`, alt: '', loading: 'lazy', width: 800, height: 480 }) : null, el('div', {}, el('h4', { textContent: t.name }), el('small', { textContent: t.when }), el('p', { textContent: t.text }), el('div', { className: 'row' }, ...(t.links || []).map(link), f)))) }); s.append(u); L.append(s) }) }
+let sT; function search() { clearInterval(sT); const q = 'who owns bioniclab.si ?', b = $('#search'); let n = 0; const o = $('#q'), r = $('#ans'); r.classList.remove('in'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { o.textContent = q; r.classList.add('in'); return } o.textContent = ''; sT = setInterval(() => { o.textContent = q.slice(0, ++n); if (n >= q.length) { clearInterval(sT); setTimeout(() => r.classList.add('in'), 550) } }, 60) }
