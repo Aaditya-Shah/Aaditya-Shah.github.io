@@ -16,30 +16,39 @@ export const CONTACT = [
 ]
 
 export const ISLANDS = [
-  { years: '2014 – 2015', short: '14–15', title: 'The spark', line: 'A kid in Nepal, a home router and a lot of questions.',
+  { years: '2009 – 2012', short: '09–12', title: 'Player one', line: 'A very small kid, a computer and a box full of game CDs.',
     sky: ['#3c6fd1', '#ffd9a0', '#fff1c9'], ground: ['#8fce6b', '#6fb257', '#a9805b'], accent: '#ffc857', tree: 'round', air: 'dust', r: 30, root: 0,
     things: [
-      { model: 'retro', name: 'The first computer', when: 'Where it all started', text: 'I sat at a computer almost as soon as I could sit. First came the games. Then I wanted to know what was behind them.' },
+      { model: 'retro', name: 'Always at the computer', when: 'As long as I can remember', text: 'I have been at a computer for as long as I can remember. Most of the time I was playing Mario and Alien Shooter.' },
+      { model: 'cds', name: 'One CD, many games', when: '2009 to 2012', text: 'Back then one CD came with a whole pack of games. Mickey Mouse, Spider-Man, one more level, then the next CD.' },
+      { model: 'gamepad', name: 'My first GTA', when: '2009 to 2012', text: 'San Andreas, played with a controller. It was my first GTA. GTA 4 and GTA 5 came later, and I love them all.' } ] },
+  { years: '2014 – 2015', short: '14–15', title: 'The spark', line: 'A home router, a home lab and a lot of questions.',
+    sky: ['#2b5aa8', '#ffc7a8', '#fff0d0'], ground: ['#b7d36a', '#8fb04f', '#8d6b50'], accent: '#ff9f43', tree: 'round', air: 'firefly', r: 30, root: 5,
+    things: [
       { model: 'router', name: 'The first hack', when: '2014', text: 'Around second grade I found the admin page of our home router, and then the command line. I wanted to know how everything worked.' },
+      { model: 'flask', name: 'The home lab', when: 'Class two and three', text: 'Mr. Indian Hacker on YouTube inspired us. We did real experiments, took electronics apart and built things like a Tesla coil.' },
       { model: 'coin', name: 'Seeing Bitcoin early', when: '2014', text: 'I read about Bitcoin in second grade and told my family to buy some. I was the kid talking about digital money.' } ] },
-  { years: '2015 – 2017', short: '15–17', title: 'Hello, internet', line: 'If there are pages out there, I can make one too.',
+  { years: '2015 – 2017', short: '15–17', title: 'Hello, internet', line: 'If there are pages and games out there, I can change them too.',
     sky: ['#2f7fc4', '#bfe8ff', '#f4fff2'], ground: ['#a5d86a', '#7fbb4f', '#8a6f52'], accent: '#ff9ec4', tree: 'blossom', air: 'dust', r: 28, root: 2,
     things: [
       { model: 'tags', name: 'My first web pages', when: '2015', text: 'In third grade I made my first tiny web pages. I never really stopped.' },
+      { model: 'castle', name: 'My first game hack', when: 'Class three', text: 'Mini Militia was the first game I changed all by myself, with GameGuardian. Then came private servers for Clash of Clans.' },
       { model: 'tv', name: 'Making videos', when: 'As a kid', text: 'I started many YouTube channels. One day I want to launch one called Visionary Minds.', links: [{ label: 'Open YouTube', href: 'https://youtube.com/Gamingkaraaj', main: true }] } ] },
   { years: '2017 – 2018', short: '17–18', title: 'My own apps', line: 'Ten years old, and already asking how apps make money.',
     sky: ['#0f6e8c', '#ffe08a', '#fff6d6'], ground: ['#f0cf7a', '#d9ae55', '#8c6a4a'], accent: '#4fdcc6', tree: 'palm', air: 'dust', r: 28, root: 4,
     things: [
-      { model: 'phone', name: 'My own apps', when: '2017', text: 'I built phone apps with no-code tools and tried to earn with them. It taught me how the app business really works.' },
+      { model: 'phone', name: 'My own apps', when: '2017', text: 'I built phone apps with MIT App Inventor and Kodular, by putting blocks together, and tried to earn with them. It taught me how the app business really works.' },
       { model: 'globe', name: 'How does the internet earn?', when: 'At ten years old', text: 'I tried ads, macros and VPNs to see how money moves online, and where the weak spots are.' } ] },
-  { years: '2018 – 2019', short: '18–19', title: 'The arena', line: 'Five years of competitive gaming start here.',
+  { years: '2018 – 2019', short: '18–19', title: 'The arena', line: 'One game, six years and a lot of new friends.',
     sky: ['#3a1f7a', '#ff8a7a', '#ffc6a0'], ground: ['#e2945f', '#c8743f', '#7d4a4a'], accent: '#ff7a66', tree: 'cactus', air: 'ember', r: 30, root: 3, race: true,
     things: [
-      { model: 'gamepad', name: 'Competitive gaming', when: '2018 to 2023', text: 'Long nights, fast reflexes and team strategy. Games taught me to read a system before I touch it. Fly through the first gold ring here to start a race.' } ] },
+      { model: 'trophy', name: 'Free Fire', when: 'My account is from 2018', text: 'It ate about six precious years. But on PC I was very hard to beat, and the game gave me meetups, friends and my first connections. Fly through the first gold ring here to start a race.' },
+      { model: 'boom', name: 'The day we stopped', when: 'Class six, Dashain holiday', text: 'One home experiment blew up and I got burned. We quit that kind of experiment and closed the channel. I still love to experiment, but safely.' } ] },
   { years: '2019 – 2020', short: '19–20', title: 'Bending the rules', line: 'Playing games was fun. Changing them was better.',
     sky: ['#1f1b4d', '#7a5cff', '#ffb3d9'], ground: ['#6a78d8', '#515cb8', '#373a72'], accent: '#a593ff', tree: 'crystal', air: 'firefly', r: 27, root: 1,
     things: [
-      { model: 'robot', name: 'Scripts and mods', when: '2019', text: 'Lua, GameGuardian, Cheat Engine and macros. I changed games, let scripts do the boring parts and learned how software can be bent.' } ] },
+      { model: 'robot', name: 'Scripts and mods', when: '2019', text: 'Lua, GameGuardian, Cheat Engine and macros. I changed games, let scripts do the boring parts and learned how software can be bent.' },
+      { model: 'cubes', name: 'Worlds made of blocks', when: 'In between', text: 'Minecraft and Roblox. Build it, break it, build it bigger. That is still how I make things today.' } ] },
   { years: '2020 – 2021', short: '20–21', title: 'Joining the builders', line: 'The day I opened a GitHub account.',
     sky: ['#175f86', '#a8f0d2', '#eafff0'], ground: ['#5cc98a', '#3fa56f', '#5b6f7a'], accent: '#4fdcc6', tree: 'pine', air: 'firefly', r: 27, root: 5,
     things: [
@@ -99,5 +108,15 @@ export const ISLANDS = [
       { model: 'arm', name: 'BionicLab.si', when: 'Founder and owner of the domain', text: 'A name for bionics, AI and people who want to go further. The domain is mine and can be leased.', img: 'bioniclab', search: true, links: [open('https://bioniclab.si'), { label: 'Make an offer', href: 'mailto:' + LAB_EMAIL + '?subject=BionicLab.si' }] },
       { model: 'rocket', name: 'What comes next', when: '2027 and beyond', text: 'Open tools that let anyone design hardware, robots that help, AI products people love, and films from pure imagination. And one day, a time machine.', img: 'logo' },
       { model: 'helix', name: 'Work with me', when: 'Now', text: 'Got a wild idea in AI, security, hardware or games? Tell me. I will probably want to build it.', links: CONTACT } ] },
+  { years: 'My journeys', short: 'Trips', title: 'My journeys', line: 'Life away from the screen.',
+    sky: ['#2a6fb8', '#ffb48a', '#ffeccb'], ground: ['#7fcf8a', '#5bb06c', '#7a6655'], accent: '#ff9f43', tree: 'pine', air: 'petal', r: 36, root: 0,
+    things: [
+      { model: 'heli', name: 'My first helicopter', when: 'Vaishno Devi', text: 'The first time I ever sat in a helicopter was at Vaishno Devi.' },
+      { model: 'peaks', name: 'Jammu and Kashmir', when: 'Up in the north', text: 'I also travelled through Jammu and Kashmir, up in the mountains.' },
+      { model: 'dome', name: 'Delhi and Agra', when: 'City days', text: 'I visited Delhi and Agra too, two cities full of history.' },
+      { model: 'tea', name: 'Darjeeling and Gangtok', when: '2022', text: 'A trip into the hills: Darjeeling, Gangtok and all the way to the border of Bhutan.' },
+      { model: 'lamps', name: 'Prayagraj and Ayodhya', when: 'Kumbh Mela', text: 'The Kumbh Mela is one of the biggest gatherings of people on Earth. I was in Prayagraj at that time, and in Ayodhya too.' },
+      { model: 'jet', name: 'My first flight', when: 'On the way to Bengaluru', text: 'I came to Bengaluru to study, and it was my first time in a plane.' },
+      { model: 'train', name: 'The train home', when: 'First semester holiday', text: 'I had been on trains before, but never with my friends. Not everything went to plan, and we still had a lot of fun. From now on I prefer the plane.' } ] },
 ]
 export const SECRET = 'TIMETRAVELER'

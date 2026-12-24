@@ -64,7 +64,7 @@ ISLANDS.forEach((d, i) => {
     const arrow = put(h, new T.ConeGeometry(.8, 1.7, 4), ARROW, 0, 10, 0, Math.PI); arrow.castShadow = false
     g.add(h); base.castShadow = false
     const hit = new T.Mesh(new T.CylinderGeometry(4, 4, 10, 8), new T.MeshBasicMaterial({ visible: false })); hit.position.y = 5; h.add(hit)
-    const o = { t, isl, h, arrow, tall: { machine: 9, brain: 6.4, rocket: 8, coil: 6.4, lighthouse: 11, arm: 9.6, helix: 8, shield: 7.8 }[t.model] || 7.2, pos: V(x, y, z).add(g.position), id: i + '-' + k }; hit.userData.thing = o; hits.push(hit); THINGS.push(o); isl.things.push(o); if (tick) isl.ticks.push(tick); spots.push([x, z], [x - 7, z + 2], [x - 13, z + 4])
+    const o = { t, isl, h, arrow, tall: { trophy: 7, heli: 7, peaks: 6.6, dome: 6.8, jet: 6, boom: 6, cubes: 6.6, tea: 6, lamps: 6.6, machine: 9, brain: 6.4, rocket: 8, coil: 6.4, lighthouse: 11, arm: 9.6, helix: 8, shield: 7.8 }[t.model] || 7.2, pos: V(x, y, z).add(g.position), id: i + '-' + k }; hit.userData.thing = o; hits.push(hit); THINGS.push(o); isl.things.push(o); if (tick) isl.ticks.push(tick); spots.push([x, z], [x - 7, z + 2], [x - 13, z + 4])
   })
   // trees, rocks and flowers fill the space between
   const free = (min, k = .9) => { for (let q = 0; q < 40; q++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * d.r * k, x = Math.cos(a) * r, z = Math.sin(a) * r; if (spots.every(([u, v]) => Math.hypot(u - x, v - z) > min) && Math.hypot(x - d.r * .78, z) > 9) return [x, z] } return null }
